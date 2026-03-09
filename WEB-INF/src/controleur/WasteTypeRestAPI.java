@@ -18,9 +18,14 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @WebServlet("/waste-types/*")
 public class WasteTypeRestAPI extends HttpServlet {
-
+    
     private WasteDAO wasteDao;
     private List<WasteType> liste;
+
+    public WasteTypeRestAPI(){
+        this.wasteDao = new WasteDAO();
+        
+    }
 
     
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -29,6 +34,7 @@ public class WasteTypeRestAPI extends HttpServlet {
         ObjectMapper objectMapper = new ObjectMapper();
 
         String info = req.getPathInfo();
+        System.out.println("  PathInfo: " + info);
         if(info == null || info.equals("/")){
             this.liste = wasteDao.findAll();
             String jsonString = objectMapper.writeValueAsString(liste);
@@ -61,9 +67,8 @@ public class WasteTypeRestAPI extends HttpServlet {
                 resp.setStatus(HttpServletResponse.SC_CONFLICT);
                 return;
             }
-            
-            wasteDao.save(newWasteType);
-            out.println(mapper.writeValueAsString(newWasteType));
+            WasteType finalWasteType = wasteDao.save(newWasteType);
+            out.println(mapper.writeValueAsString(finalWasteType));
 
 
         }catch(Exception e){
@@ -87,16 +92,15 @@ public class WasteTypeRestAPI extends HttpServlet {
         PrintWriter out = resp.getWriter();
 
         try{
-            WasteType newWasteType = mapper.readValue(req.getInputStream(),WasteType.class);
-            
-            WasteType existingWasteType = wasteDao.findById(newWasteType.getId());
-            if(existingWasteType != null){
+            WasteType actualWasteType = mapper.readValue(req.getInputStream(),WasteType.class);
+            WasteType existingWasteType = wasteDao.findById(id);
+            if(existingWasteType == null){
                 resp.setStatus(HttpServletResponse.SC_CONFLICT);
                 return;
             }
-            
-            wasteDao.save(newWasteType);
-            out.println(mapper.writeValueAsString(newWasteType));
+            actualWasteType.setId(id);     
+            wasteDao.modify(actualWasteType);
+            out.println(mapper.writeValueAsString(actualWasteType));
 
 
         }catch(Exception e){

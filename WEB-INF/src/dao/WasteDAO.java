@@ -13,6 +13,7 @@ import dto.WasteType;
 public class WasteDAO {
     private DS ds;
 
+
     public WasteDAO(){
         try {
             this.ds = new DS();
@@ -41,17 +42,24 @@ public class WasteDAO {
         return null;
     }
 
-    public void save(WasteType wasteType){
+    public WasteType save(WasteType wasteType){
         try(Connection con = ds.getConnection()){
-            String requete = "INSERT INTO WasteType (id, nom, pointsPerKilo) VALUES (?, ?, ?)";            Statement stmt = con.createStatement();
-            PreparedStatement ps = con.prepareStatement(requete);  
-            ps.setInt(1, wasteType.getId());       
-            ps.setString(2, wasteType.getNom()); 
-            ps.setInt(3, wasteType.getPointsPerKilo());            
+            String requete = "INSERT INTO WasteType (nom, pointsPerKilo) VALUES (?, ?)";
+            //RETURN_GENERATED_KEYS -> retourne la clé primaire généré, donc l'id généré
+            PreparedStatement ps = con.prepareStatement(requete, Statement.RETURN_GENERATED_KEYS);  
+            ps.setString(1, wasteType.getNom()); 
+            ps.setInt(2, wasteType.getPointsPerKilo());            
             ps.executeUpdate();
+            ResultSet rs = ps.getGeneratedKeys();
+            if(rs.next()){
+                wasteType.setId(rs.getInt("id"));
+            }
+            return wasteType;
         
         }catch(SQLException e){
             System.out.println(e.getMessage());
+            e.printStackTrace();
+            return null;
         }
 
     }
@@ -84,6 +92,21 @@ public class WasteDAO {
             String requete = "delete from WasteType where id="+id;
             Statement stmt = con.createStatement();
             stmt.executeUpdate(requete);
+          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+        }
+
+    }
+
+    public void modify(WasteType wasteType){
+        try(Connection con = ds.getConnection()){
+            String requete = "Update from WasteType SET nom = ?, pointsPerKilo = ?  where id = ? ";
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setString(1, wasteType.getNom());
+            ps.setInt(2, wasteType.getPointsPerKilo());
+            ps.setInt(3, wasteType.getId());
+            ps.executeUpdate(requete);
           
         }catch(SQLException e){
             System.out.println(e.getMessage());

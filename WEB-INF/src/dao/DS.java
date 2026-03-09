@@ -11,12 +11,12 @@ public class DS {
     private String url;
     private String login;
     private String password;
-    private String configFile = "/home/infoetu/elyas.rabhiu.etu/coursweb/config/config.postgres.prop";
+    private String configFile = "config.postgres.prop";
 
     // Constructeur qui charge le fichier de propriétés
     public DS() throws IOException, ClassNotFoundException {
         Properties p = new Properties();
-        p.load(new FileInputStream(configFile));
+        p.load(this.getClass().getClassLoader().getResourceAsStream(configFile));
 
         this.driver = p.getProperty("driver");
         this.url = p.getProperty("url");

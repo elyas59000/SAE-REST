@@ -6,6 +6,8 @@ public class WasteType {
     private String nom;
     private int pointsPerKilo;
 
+    public WasteType(){}
+
     public WasteType(int id, String nom, int pointsPerKilo) {
         this.id = id;
         this.nom = nom;
