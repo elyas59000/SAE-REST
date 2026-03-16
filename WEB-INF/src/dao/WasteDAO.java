@@ -67,7 +67,7 @@ public class WasteDAO {
     public List<WasteType> findAll(){
         List<WasteType> liste = new ArrayList<WasteType>();
         try(Connection con = ds.getConnection()){
-            String requete = "select * from WasteType";
+            String requete = "select * from WasteType ORDER BY id asc";
             Statement stmt = con.createStatement();
             ResultSet rs = stmt.executeQuery(requete);
             while (rs.next()) {
@@ -78,7 +78,6 @@ public class WasteDAO {
                 liste.add(joueur);     
             }
           
-        
         }catch(SQLException e){
             System.out.println(e.getMessage());
         }
@@ -101,15 +100,16 @@ public class WasteDAO {
 
     public void modify(WasteType wasteType){
         try(Connection con = ds.getConnection()){
-            String requete = "Update from WasteType SET nom = ?, pointsPerKilo = ?  where id = ? ";
+            String requete = "Update  WasteType SET nom = ?, pointsPerKilo = ?  where id = ? ";
             PreparedStatement ps = con.prepareStatement(requete);
             ps.setString(1, wasteType.getNom());
             ps.setInt(2, wasteType.getPointsPerKilo());
             ps.setInt(3, wasteType.getId());
-            ps.executeUpdate(requete);
+            ps.executeUpdate();
           
         }catch(SQLException e){
             System.out.println(e.getMessage());
+            e.printStackTrace();
         }
 
     }

@@ -2,11 +2,8 @@ package controleur;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.HashMap;
 import java.util.List;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import dao.WasteDAO;
 import dto.WasteType;
 import jakarta.servlet.ServletException;
@@ -35,6 +32,7 @@ public class WasteTypeRestAPI extends HttpServlet {
 
         String info = req.getPathInfo();
         System.out.println("  PathInfo: " + info);
+
         if(info == null || info.equals("/")){
             this.liste = wasteDao.findAll();
             String jsonString = objectMapper.writeValueAsString(liste);
@@ -49,6 +47,7 @@ public class WasteTypeRestAPI extends HttpServlet {
         }
 
         int id = Integer.parseInt(splits[1]);
+        
         WasteType e = wasteDao.findById(id);
         out.print(objectMapper.writeValueAsString(e));
         return;
@@ -80,7 +79,9 @@ public class WasteTypeRestAPI extends HttpServlet {
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
         String info = req.getPathInfo();
+
         String[] splits = info.split("/");
+
         if(splits.length != 2){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
@@ -95,17 +96,44 @@ public class WasteTypeRestAPI extends HttpServlet {
             WasteType actualWasteType = mapper.readValue(req.getInputStream(),WasteType.class);
             WasteType existingWasteType = wasteDao.findById(id);
             if(existingWasteType == null){
-                resp.setStatus(HttpServletResponse.SC_CONFLICT);
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }
             actualWasteType.setId(id);     
             wasteDao.modify(actualWasteType);
             out.println(mapper.writeValueAsString(actualWasteType));
+            resp.setStatus(HttpServletResponse.SC_OK);
 
 
         }catch(Exception e){
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
+        
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+
+        String info = req.getPathInfo();
+
+        String[] splits = info.split("/");
+
+        if(splits.length != 2){
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        int id = Integer.parseInt(splits[1]);
+        try{
+            wasteDao.delete(id);
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+
+        }catch(Exception e){
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+
+        }
+
         
     }
     
