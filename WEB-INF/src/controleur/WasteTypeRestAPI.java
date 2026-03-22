@@ -135,7 +135,21 @@ public class WasteTypeRestAPI extends HttpServlet {
         }
         
 
+        String formatClient = req.getHeader("Content-type");
         ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapperRetour = new ObjectMapper();
+        if(formatClient != null && formatClient.contains("application/xml")){
+            mapper = new XmlMapper();
+        }
+
+        String formatRetour = req.getHeader("Accept");
+        
+        if(formatRetour != null && formatRetour.contains("application/xml")){
+            resp.setContentType("application/xml;charset=UTF-8");
+            mapperRetour = new XmlMapper();
+        }else{
+            resp.setContentType("application/json;charset=UTF-8");
+        }
         PrintWriter out = resp.getWriter();
 
         try{
@@ -147,9 +161,8 @@ public class WasteTypeRestAPI extends HttpServlet {
             }
             actualWasteType.setId(id);     
             wasteDao.modify(actualWasteType);
-            out.println(mapper.writeValueAsString(actualWasteType));
             resp.setStatus(HttpServletResponse.SC_OK);
-
+            out.println(mapperRetour.writeValueAsString(actualWasteType));
 
         }catch(Exception e){
             e.printStackTrace();
