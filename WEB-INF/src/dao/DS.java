@@ -3,7 +3,6 @@ package dao;
 
 import java.sql.*;
 import java.util.Properties;
-import java.io.FileInputStream;
 import java.io.IOException;
 
 public class DS {

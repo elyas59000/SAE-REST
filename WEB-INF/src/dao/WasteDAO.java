@@ -74,8 +74,8 @@ public class WasteDAO {
                 int id = rs.getInt(1);
                 String nom = rs.getString(2);
                 int pointsPerKilo = rs.getInt(3);
-                WasteType joueur = new WasteType(id, nom, pointsPerKilo);
-                liste.add(joueur);     
+                WasteType waste = new WasteType(id, nom, pointsPerKilo);
+                liste.add(waste);     
             }
           
         }catch(SQLException e){

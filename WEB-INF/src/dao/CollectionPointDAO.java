@@ -1,0 +1,92 @@
+package dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import dto.Point;
+import dto.WasteType;
+
+
+public class CollectionPointDAO {
+
+    private DS ds;
+    private WasteDAO wasteDAO;
+
+    public CollectionPointDAO(){
+        try {
+            this.ds = new DS();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        wasteDAO = new WasteDAO();
+        
+    }
+
+    public Point findById(int id){
+        Point point;
+        try(Connection con = ds.getConnection()){
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery("select * from CollectionPoint where id="+id);
+            if(rs.next()){
+                point = new Point(rs.getInt(1), rs.getString(2), rs.getInt(3),acceptedTypes(id));
+                return point;
+            }
+                        
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+        }
+        return null;
+    }
+
+    public List<Point> findAll(){
+        List<Point> liste = new ArrayList<Point>();
+        try(Connection con = ds.getConnection()){
+            String requete = "select * from CollectionPoint ORDER BY id asc";
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery(requete);
+            while (rs.next()) {
+                int id = rs.getInt(1);
+                String adresse = rs.getString(2);
+                int capaciteMax = rs.getInt(3);
+                Point point = new Point(id, adresse, capaciteMax);
+                liste.add(point);     
+            }
+          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+        }
+
+
+        return liste;
+    }
+
+    private List<WasteType> acceptedTypes(int pointId){
+        List<WasteType> liste = new ArrayList<>();
+        try(Connection con = ds.getConnection()){
+            String requete = "select wastetypeid from accepts where pointid = ?";
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setInt(1, pointId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int id = rs.getInt(1);
+                WasteType waste = wasteDAO.findById(id);
+                liste.add(waste);     
+            }
+            return liste;
+          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+            return liste;
+        }
+        
+
+    }
+    
+}
