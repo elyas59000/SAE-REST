@@ -149,7 +149,10 @@ public class WasteTypeRestAPI extends HttpServlet {
     protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
         String info = req.getPathInfo();
-
+        if(info == null || info.equals("/")){
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
         String[] splits = info.split("/");
 
         if(splits.length != 2){
@@ -157,18 +160,24 @@ public class WasteTypeRestAPI extends HttpServlet {
             return;
         }
 
-        int id = Integer.parseInt(splits[1]);
+        int id;
+        try{
+            id = Integer.parseInt(splits[1]);
+        }catch(NumberFormatException nb){
+            nb.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
         try{
             wasteDao.delete(id);
             resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
 
         }catch(Exception e){
             e.printStackTrace();
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            resp.sendError(HttpServletResponse.SC_CONFLICT);
 
         }
-
-        
     }
     
 }
