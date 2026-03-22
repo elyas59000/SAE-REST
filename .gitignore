@@ -1,1 +1,4 @@
 WEB-INF/classes
+
+WEB-INF/classes/controleur/WasteTypeRestAPI.class
+WEB-INF/classes/dao/WasteDAO.class

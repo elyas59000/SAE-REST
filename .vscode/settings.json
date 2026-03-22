@@ -3,14 +3,15 @@
         "WEB-INF/src"
     ],
     "java.project.referencedLibraries": [
-        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-annotations-2.15.3.jar",
-        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-core-2.15.3.jar",
         "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-databind-2.15.3.jar",
-        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-dataformat-xml-2.15.3.jar",
-        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jjwt-api-0.12.5.jar",
         "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jjwt-impl-0.12.5.jar",
-        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jjwt-jackson-0.12.5.jar",
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-core-2.15.3.jar",
         "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/stax2-api-4.2.2.jar",
-        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/servlet-api.jar"
-    ]
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jjwt-jackson-0.12.5.jar",
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/servlet-api.jar",
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jjwt-api-0.12.5.jar",
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-annotations-2.15.3.jar",
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-dataformat-xml-2.15.3.jar"
+    ],
+    "java.project.outputPath": "WEB-INF/classes"
 }

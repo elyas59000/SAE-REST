@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+
 import dao.WasteDAO;
 import dto.WasteType;
 import jakarta.servlet.ServletException;
@@ -17,7 +19,6 @@ import jakarta.servlet.http.HttpServletResponse;
 public class WasteTypeRestAPI extends HttpServlet {
     
     private WasteDAO wasteDao;
-    private List<WasteType> liste;
 
     public WasteTypeRestAPI(){
         this.wasteDao = new WasteDAO();
@@ -26,17 +27,25 @@ public class WasteTypeRestAPI extends HttpServlet {
 
     
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setContentType("application/json;charset=UTF-8");
-        PrintWriter out = resp.getWriter();
+        String format = req.getHeader("Accept");
         ObjectMapper objectMapper = new ObjectMapper();
+        if(format != null && format.contains("application/xml")){
+            resp.setContentType("application/xml;charset=UTF-8");
+            objectMapper = new XmlMapper();
+        }else{
+            resp.setContentType("application/json;charset=UTF-8");
+        }
+        
+
+        PrintWriter out = resp.getWriter();
 
         String info = req.getPathInfo();
         System.out.println("  PathInfo: " + info);
 
         if(info == null || info.equals("/")){
-            this.liste = wasteDao.findAll();
-            String jsonString = objectMapper.writeValueAsString(liste);
-            out.print(jsonString);
+            List<WasteType> liste = wasteDao.findAll();
+            String formatString = objectMapper.writeValueAsString(liste);
+            out.print(formatString);
             return;
         }
 
@@ -45,32 +54,57 @@ public class WasteTypeRestAPI extends HttpServlet {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+        int id;
+        try{
+            id = Integer.parseInt(splits[1]);
 
-        int id = Integer.parseInt(splits[1]);
-        
+        }catch(NumberFormatException nb){
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+
+        }
+            
         WasteType e = wasteDao.findById(id);
-        out.print(objectMapper.writeValueAsString(e));
+        if(e == null){
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        }else{
+            out.print(objectMapper.writeValueAsString(e));
+            
+        }
+        
         return;
     }
 
     
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String formatClient = req.getHeader("Content-type");
         ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapperRetour = new ObjectMapper();
+        if(formatClient != null && formatClient.contains("application/xml")){
+            mapper = new XmlMapper();
+        }
+
+        String formatRetour = req.getHeader("Accept");
+        
+        if(formatRetour != null && formatRetour.contains("application/xml")){
+            resp.setContentType("application/xml;charset=UTF-8");
+            mapperRetour = new XmlMapper();
+        }else{
+            resp.setContentType("application/json;charset=UTF-8");
+        }
         PrintWriter out = resp.getWriter();
 
         try{
             WasteType newWasteType = mapper.readValue(req.getInputStream(),WasteType.class);
-            WasteType existingWasteType = wasteDao.findById(newWasteType.getId());
-            if(existingWasteType != null){
-                resp.setStatus(HttpServletResponse.SC_CONFLICT);
-                return;
-            }
             WasteType finalWasteType = wasteDao.save(newWasteType);
-            out.println(mapper.writeValueAsString(finalWasteType));
+            resp.setStatus(HttpServletResponse.SC_CREATED);
+            out.println(mapperRetour.writeValueAsString(finalWasteType));
 
 
         }catch(Exception e){
+            System.out.println("erreur dans le doPOst");
+            e.printStackTrace();
             resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
         }
     }
