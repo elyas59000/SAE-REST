@@ -6,9 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 import dto.Point;
 import dto.WasteType;
@@ -67,7 +65,7 @@ public class CollectionPointDAO {
         return liste;
     }
 
-    private List<WasteType> acceptedTypes(int pointId){
+    public List<WasteType> acceptedTypes(int pointId){
         List<WasteType> liste = new ArrayList<>();
         try(Connection con = ds.getConnection()){
             String requete = "select wastetypeid from accepts where pointid = ?";
@@ -86,6 +84,22 @@ public class CollectionPointDAO {
             return liste;
         }
         
+
+    }
+
+    public void modify(Point point){
+        try(Connection con = ds.getConnection()){
+            String requete = "Update  CollectionPoint SET adresse = ?, capaciteMax = ?  where id = ? ";
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setString(1, point.getAdresse());
+            ps.setInt(2, point.getCapaciteMax());
+            ps.setInt(3, point.getId());
+            ps.executeUpdate();
+          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+            e.printStackTrace();
+        }
 
     }
     

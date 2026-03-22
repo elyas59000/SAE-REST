@@ -9,6 +9,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import dao.CollectionPointDAO;
 import dto.Point;
+import dto.WasteType;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -73,6 +74,68 @@ public class CollectionPointRestAPI extends HttpServlet{
         }
         
         return;
+        
+    }
+
+    protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+
+        String info = req.getPathInfo();
+        if(info == null || info.equals("/")){
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        String[] splits = info.split("/");
+
+        if(splits.length != 2){
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        int id;
+        try {
+            id = Integer.parseInt(splits[1]);
+            
+        } catch (NumberFormatException nb) {
+            nb.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        
+
+        String formatClient = req.getHeader("Content-type");
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapperRetour = new ObjectMapper();
+        if(formatClient != null && formatClient.contains("application/xml")){
+            mapper = new XmlMapper();
+        }
+
+        String formatRetour = req.getHeader("Accept");
+        
+        if(formatRetour != null && formatRetour.contains("application/xml")){
+            resp.setContentType("application/xml;charset=UTF-8");
+            mapperRetour = new XmlMapper();
+        }else{
+            resp.setContentType("application/json;charset=UTF-8");
+        }
+        PrintWriter out = resp.getWriter();
+
+        try{
+            Point actualPoint = mapper.readValue(req.getInputStream(),Point.class);
+            Point existingPoint = dao.findById(id);
+            if(existingPoint == null){
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+            actualPoint.setId(id);   
+            actualPoint.setAcceptedTypes(dao.acceptedTypes(id));  
+            dao.modify(actualPoint);
+            resp.setStatus(HttpServletResponse.SC_OK);
+            out.println(mapperRetour.writeValueAsString(actualPoint));
+
+        }catch(Exception e){
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        }
         
     }
     

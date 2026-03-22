@@ -41,7 +41,14 @@ public class Point {
         return acceptedTypes;
     }
 
-    
+    public void setId(int id){
+        this.id = id;
+    }
+
+    public void setAcceptedTypes(List<WasteType> acceptedTypes) {
+        this.acceptedTypes = acceptedTypes;
+    }
+
 
     @Override
     public String toString() {
