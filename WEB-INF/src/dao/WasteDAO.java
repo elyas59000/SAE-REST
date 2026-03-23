@@ -1,5 +1,6 @@
 package dao;
 
+import java.net.IDN;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -86,12 +87,13 @@ public class WasteDAO {
         return liste;
     }
 
-    public void delete(int id){
+    public void delete(int id)throws IdNotExistsException,SQLException{
         try(Connection con = ds.getConnection()){
             String requete = "delete from WasteType where id="+id;
             Statement stmt = con.createStatement();
-            stmt.executeUpdate(requete);
-          
+            int row = stmt.executeUpdate(requete);
+            if(row == 0) throw new IdNotExistsException();
+
         }catch(SQLException e){
             System.out.println(e.getMessage());
         }
@@ -106,7 +108,6 @@ public class WasteDAO {
             ps.setInt(2, wasteType.getPointsPerKilo());
             ps.setInt(3, wasteType.getId());
             ps.executeUpdate();
-          
         }catch(SQLException e){
             System.out.println(e.getMessage());
             e.printStackTrace();

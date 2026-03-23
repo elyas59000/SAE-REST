@@ -2,10 +2,12 @@ package controleur;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.SQLException;
 import java.util.List;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
+import dao.IdNotExistsException;
 import dao.WasteDAO;
 import dto.WasteType;
 import jakarta.servlet.ServletException;
@@ -199,10 +201,13 @@ public class WasteTypeRestAPI extends HttpServlet {
             wasteDao.delete(id);
             resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
 
-        }catch(Exception e){
+        }catch(SQLException e){
             e.printStackTrace();
             resp.sendError(HttpServletResponse.SC_CONFLICT);
 
+        }catch(IdNotExistsException e){
+            e.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
     
