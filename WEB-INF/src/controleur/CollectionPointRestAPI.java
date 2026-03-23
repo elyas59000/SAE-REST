@@ -207,6 +207,41 @@ public class CollectionPointRestAPI extends HttpServlet{
         }
         
     }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String info = req.getPathInfo();
+        if(info == null || info.equals("/")){
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        String[] splits = info.split("/");
+
+        if(splits.length != 2){
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        int id;
+        try{
+            id = Integer.parseInt(splits[1]);
+        }catch(NumberFormatException nb){
+            nb.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
+        try{
+            wasteDao.delete(id);
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+
+        }catch(Exception e){
+            e.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_CONFLICT);
+
+        }
+        
+    }
     
 }
  
