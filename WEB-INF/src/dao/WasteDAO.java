@@ -1,6 +1,5 @@
 package dao;
 
-import java.net.IDN;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -94,10 +93,7 @@ public class WasteDAO {
             int row = stmt.executeUpdate(requete);
             if(row == 0) throw new IdNotExistsException();
 
-        }catch(SQLException e){
-            System.out.println(e.getMessage());
         }
-
     }
 
     public void modify(WasteType wasteType){
