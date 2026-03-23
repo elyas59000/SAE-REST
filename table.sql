@@ -15,7 +15,7 @@ Create table accepts(
 CREATE TABLE users(id serial primary key, login text, password text,role varchar(5));
 
 CREATE TABLE Deposit(
-    id int,
+    id serial,
     userId int,
     pointId int,
     wasteTypeId int,
