@@ -39,11 +39,24 @@ public class Point {
 
     public List<WasteType> getAcceptedTypes() {
         return acceptedTypes;
+
     }
 
     public void setId(int id){
         this.id = id;
     }
+
+    
+
+    public void setAdresse(String adresse) {
+        this.adresse = adresse;
+    }
+
+
+    public void setCapaciteMax(int capaciteMax) {
+        this.capaciteMax = capaciteMax;
+    }
+
 
     public void setAcceptedTypes(List<WasteType> acceptedTypes) {
         this.acceptedTypes = acceptedTypes;
