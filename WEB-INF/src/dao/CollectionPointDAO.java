@@ -65,6 +65,41 @@ public class CollectionPointDAO {
         return liste;
     }
 
+    public List<Point> findAllOverloaded(){
+        List<Point> liste = new ArrayList<Point>();
+        try(Connection con = ds.getConnection()){
+            String requete = """
+                SELECT c.id, c.adresse,c.capaciteMax,SUM(d.poids) AS total_poids
+            FROM 
+                collectionpoint AS c 
+            JOIN 
+                deposit AS d ON c.id = d.pointId 
+            GROUP BY 
+                c.id, 
+                c.capaciteMax
+            HAVING 
+                SUM(d.poids) >= c.capaciteMax * 0.8 
+            ORDER BY 
+                c.id ASC;
+            """;
+            Statement stmt = con.createStatement();
+            ResultSet rs = stmt.executeQuery(requete);
+            while (rs.next()) {
+                int id = rs.getInt(1);
+                String adresse = rs.getString(2);
+                int capaciteMax = rs.getInt(3);
+                Point point = new Point(id, adresse, capaciteMax);
+                liste.add(point);     
+            }
+          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+        }
+
+
+        return liste;
+    }
+
     public List<WasteType> acceptedTypes(int pointId){
         List<WasteType> liste = new ArrayList<>();
         try(Connection con = ds.getConnection()){

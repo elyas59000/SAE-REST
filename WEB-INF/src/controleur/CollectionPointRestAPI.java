@@ -41,9 +41,10 @@ public class CollectionPointRestAPI extends HttpServlet{
         PrintWriter out = resp.getWriter();
         String info = req.getPathInfo();
         System.out.println("  PathInfo: " + info);
+        List<Point> liste;
 
         if(info == null || info.equals("/")){
-            List<Point> liste = dao.findAll();
+            liste = dao.findAll();
             String formatString = objectMapper.writeValueAsString(liste);
             out.print(formatString);
             return;
@@ -55,25 +56,32 @@ public class CollectionPointRestAPI extends HttpServlet{
             return;
         }
         int id;
-        try{
-            id = Integer.parseInt(splits[1]);
-
-        }catch(NumberFormatException nb){
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return;
-
-        }
-            
-        Point e = dao.findById(id);
-        if(e == null){
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+        if(splits[1].equals("overloaded")){
+            liste = dao.findAllOverloaded();
+            String formatString = objectMapper.writeValueAsString(liste);
+            out.print(formatString);
         }else{
-            out.print(objectMapper.writeValueAsString(e));
-            
+            try{
+                id = Integer.parseInt(splits[1]);
+                Point e = dao.findById(id);
+                if(e == null){
+                    resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                }else{
+                    out.print(objectMapper.writeValueAsString(e));
+                    
+                }
+
+            }catch(NumberFormatException nb){
+                resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+                
+            }
         }
         
-        return;
+
         
+            
+        
+                
     }
 
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -217,7 +225,7 @@ public class CollectionPointRestAPI extends HttpServlet{
         }
         String[] splits = info.split("/");
 
-        if(splits.length != 2){
+        if(splits.length != 3){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
@@ -231,8 +239,12 @@ public class CollectionPointRestAPI extends HttpServlet{
             return;
         }
 
+        if(!splits[2].equals("clear")){
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+
         try{
-            wasteDao.delete(id);
             resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
 
         }catch(Exception e){
