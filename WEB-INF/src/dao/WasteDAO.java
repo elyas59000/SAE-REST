@@ -86,7 +86,7 @@ public class WasteDAO {
         return liste;
     }
 
-    public void delete(int id)throws IdNotExistsException,SQLException{
+    public void delete(int id) throws IdNotExistsException,SQLException{
         try(Connection con = ds.getConnection()){
             String requete = "delete from WasteType where id="+id;
             Statement stmt = con.createStatement();

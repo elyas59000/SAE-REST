@@ -24,5 +24,6 @@ CREATE TABLE Deposit(
     collecte boolean,
     CONSTRAINT fk_userId FOREIGN KEY (userId) REFERENCES users(id),
     CONSTRAINT fk_pointId FOREIGN KEY (pointId) REFERENCES CollectionPoint(id),
-    CONSTRAINT fk_wid FOREIGN KEY (wasteTypeId) REFERENCES WasteType(id)
+    CONSTRAINT fk_wid FOREIGN KEY (wasteTypeId) REFERENCES WasteType(id),
+    CONSTRAINT chk_poids CHECK (poids >= 0)
 );

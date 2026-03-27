@@ -1,17 +1,19 @@
 package dto;
 
+import java.sql.Date;
+
 public class Deposit {
     private int id;
     private int userId;
     private int pointId;
     private int wasteTypeId;
     private int poids;
-    private String datedepot;
+    private Date datedepot;
     private boolean collecte;
 
     public Deposit(){}
 
-    public Deposit(int id, int userId, int pointId, int wasteTypeId, int poids, String datedepot, boolean collecte) {
+    public Deposit(int id, int userId, int pointId, int wasteTypeId, int poids, Date datedepot, boolean collecte) {
         this.id = id;
         this.userId = userId;
         this.pointId = pointId;
@@ -41,12 +43,16 @@ public class Deposit {
         return poids;
     }
 
-    public String getDatedepot() {
+    public Date getDatedepot() {
         return datedepot;
     }
 
     public boolean isCollecte() {
         return collecte;
+    }
+
+    public void setId(int id){
+        this.id = id;
     }
 
     

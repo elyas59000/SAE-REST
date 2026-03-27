@@ -2,6 +2,7 @@ package controleur;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.SQLException;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -75,6 +76,43 @@ public class DepositRestAPI extends HttpServlet {
         }
         
         return;
+    }
+
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String formatClient = req.getHeader("Content-type");
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapperRetour = new ObjectMapper();
+        if(formatClient != null && formatClient.contains("application/xml")){
+            mapper = new XmlMapper();
+        }
+
+        String formatRetour = req.getHeader("Accept");
+        
+        if(formatRetour != null && formatRetour.contains("application/xml")){
+            resp.setContentType("application/xml;charset=UTF-8");
+            mapperRetour = new XmlMapper();
+        }else{
+            resp.setContentType("application/json;charset=UTF-8");
+        }
+        PrintWriter out = resp.getWriter();
+
+        try{
+            Deposit depot = mapper.readValue(req.getInputStream(),Deposit.class);
+            Deposit finaldepot = dao.save(depot);
+            resp.setStatus(HttpServletResponse.SC_CREATED);
+            out.println(mapperRetour.writeValueAsString(finaldepot));
+
+
+        }catch(SQLException | IllegalArgumentException e){
+            System.out.println("erreur dans le doPOst");
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+
+        }catch(IllegalStateException a){
+            a.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+
+        }
     }
 
 
