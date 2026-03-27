@@ -44,9 +44,11 @@ public class DepositDAO {
         List<DepositElt> liste = new ArrayList<DepositElt>();
         try(Connection con = ds.getConnection()){
             String requete = """
-                select  w.nom, c.adresse from Deposit AS d 
-                    JOIN WasteType as w ON d.wasteTypeId = w.id 
-                    JOIN CollectionPoint as c ON d.pointId = c.id    
+                    select  w.nom, c.adresse from Deposit AS d 
+                JOIN 
+                    WasteType as w ON d.wasteTypeId = w.id 
+                JOIN 
+                    CollectionPoint as c ON d.pointId = c.id    
                 ORDER BY d.id asc                        
             """;
             Statement stmt = con.createStatement();
@@ -83,10 +85,14 @@ public class DepositDAO {
             String requete = """
                 INSERT INTO Deposit (userId, pointId, wasteTypeId, poids, datedepot, collecte)
                 SELECT ?, ?, ?, ?, ?, ?     
-                FROM CollectionPoint c
-                WHERE c.id = ?
-                AND (SELECT COALESCE(SUM(d.poids), 0) FROM Deposit d 
-                WHERE d.pointId = ?) + ? <= c.capaciteMax
+                FROM 
+                    CollectionPoint c
+                WHERE 
+                    c.id = ?
+                AND 
+                    (SELECT COALESCE(SUM(d.poids), 0) FROM Deposit d 
+                WHERE 
+                    d.pointId = ?) + ? <= c.capaciteMax
                 """;
             //RETURN_GENERATED_KEYS -> retourne la clé primaire généré, donc l'id généré
             PreparedStatement ps = con.prepareStatement(requete, Statement.RETURN_GENERATED_KEYS);  

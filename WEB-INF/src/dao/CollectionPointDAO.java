@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dto.Point;
+import dto.PointStatus;
 import dto.WasteType;
 
 
@@ -98,6 +99,39 @@ public class CollectionPointDAO {
 
 
         return liste;
+    }
+
+    public PointStatus findStatusById(int id){
+        PointStatus point;
+        try(Connection con = ds.getConnection()){
+            String requete = """
+                SELECT c.id, c.adresse,
+                    COALESCE(SUM(d.poids), 0) * 100.0 / c.capaciteMax AS remplissage
+                FROM 
+                    CollectionPoint c
+                LEFT JOIN 
+                        Deposit d ON d.pointId = c.id AND d.collecte = false
+                WHERE 
+                    c.id = ?
+                GROUP BY c.id, c.adresse, c.capaciteMax 
+                    """;
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setInt(1, id);
+    
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                int idPoint = rs.getInt(1);
+                String adresse = rs.getString(2);
+                double remplissage = rs.getDouble(3);
+                point = new PointStatus(idPoint,adresse,remplissage,remplissage > 100.0);
+                return point;
+            }
+                        
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+        }
+        return null;
+
     }
 
     public List<WasteType> acceptedTypes(int pointId){

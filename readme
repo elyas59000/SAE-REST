@@ -1,2 +1,29 @@
-méthode Post pour tout si lien 
-retour d'un delete: 204
+# API EcoDrop - 
+
+
+Cette API REST permet la gestion d'un réseau de points de collecte de déchets. 
+
+> **Note :** La spécification détaillée de chaque route (Endpoints, paramètres, codes d'erreur) est disponible dans le fichier [api.md](/api.md). Ce document se concentre sur les  comportements globaux de l'API.
+
+---
+
+
+**Requête HTTP :**
+```http
+GET /ecodrop/waste-types/1
+Accept: application/xml
+``` 
+
+**Réponse de l'API :**
+```xml 
+<WasteType>
+    <id>1</id>
+    <nom>bouteille</nom>
+    <pointsPerKilo>1</pointsPerKilo>
+</WasteType>
+```
+
+
+authent/mdp incorrecte renvoie erreur 401
+
+si jamais user pas admin on renvoie 403 pour un put par exemple

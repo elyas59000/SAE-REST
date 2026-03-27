@@ -9,6 +9,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import dao.CollectionPointDAO;
 import dto.Point;
+import dto.PointStatus;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -51,12 +52,8 @@ public class CollectionPointRestAPI extends HttpServlet{
         }
 
         String[] splits = info.split("/");
-        if(splits.length != 2){
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
         int id;
-        if(splits[1].equals("overloaded")){
+        if(splits.length == 2 && splits[1].equals("overloaded")){
             liste = dao.findAllOverloaded();
             String formatString = objectMapper.writeValueAsString(liste);
             out.print(formatString);
@@ -66,22 +63,23 @@ public class CollectionPointRestAPI extends HttpServlet{
                 Point e = dao.findById(id);
                 if(e == null){
                     resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                }else if(splits.length == 2){
+                    out.print(objectMapper.writeValueAsString(e));         
+                }else if(splits.length == 3 && splits[2].equals("status")){
+                    PointStatus pStatus = dao.findStatusById(id);
+                    out.print(objectMapper.writeValueAsString(pStatus));
+
+
                 }else{
-                    out.print(objectMapper.writeValueAsString(e));
-                    
+                    resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+
                 }
 
             }catch(NumberFormatException nb){
                 resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
                 
             }
-        }
-        
-
-        
-            
-        
-                
+        }               
     }
 
     protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
