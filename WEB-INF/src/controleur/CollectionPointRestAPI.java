@@ -246,6 +246,7 @@ public class CollectionPointRestAPI extends HttpServlet{
             Point existing = dao.findById(id);
             if(existing == null){
                 resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
             }
             dao.delete(id);
             resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
