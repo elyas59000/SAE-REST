@@ -2,7 +2,6 @@ package controleur;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.SQLException;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -244,6 +243,10 @@ public class CollectionPointRestAPI extends HttpServlet{
         }
 
         try{
+            Point existing = dao.findById(id);
+            if(existing == null){
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            }
             dao.delete(id);
             resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
 
