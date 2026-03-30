@@ -171,5 +171,21 @@ public class CollectionPointDAO {
         }
 
     }
+
+    public void delete(int id){
+        try(Connection con = ds.getConnection()){
+            String requete = """
+            UPDATE deposit set collecte = true where id = ?  
+            """;
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setInt(1, id);
+            ps.executeUpdate();
+          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+            e.printStackTrace();
+        }
+
+    }
     
 }
