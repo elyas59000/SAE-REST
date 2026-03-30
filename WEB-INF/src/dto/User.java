@@ -3,14 +3,16 @@ package dto;
 public class User {
     private int id;
     private String login;
-    private int score;
+    private String password;
+    private String role;
 
     public User(){}
 
-    public User(int id, String login, int score) {
+    public User(int id, String login, String password, String role) {
         this.id = id;
         this.login = login;
-        this.score = score;
+        this.password = password;
+        this.role = role;
     }
 
     public int getId() {
@@ -21,11 +23,17 @@ public class User {
         return login;
     }
 
-    public int getScore() {
-        return score;
+    public String getPassword() {
+        return password;
     }
 
-    
+    public String getRole() {
+        return role;
+    }
+
+    public void setId(int id){
+        this.id = id;
+    }
 
     
 
