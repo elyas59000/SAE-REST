@@ -56,6 +56,10 @@ public class CollectionPointRestAPI extends HttpServlet{
         int id;
         if(splits.length == 2 && splits[1].equals("overloaded")){
             String role = SecurityUtil.getRole(req);
+            if(role == null){
+              resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);  
+              return;
+            }
             if (!"ADMIN".equals(role)){
                 resp.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;
