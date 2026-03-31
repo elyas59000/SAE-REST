@@ -15,6 +15,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import utils.SecurityUtil;
 
 @WebServlet("/points/*")
 public class CollectionPointRestAPI extends HttpServlet{
@@ -54,6 +55,11 @@ public class CollectionPointRestAPI extends HttpServlet{
         String[] splits = info.split("/");
         int id;
         if(splits.length == 2 && splits[1].equals("overloaded")){
+            String role = SecurityUtil.getRole(req);
+            if (!"ADMIN".equals(role)){
+                resp.sendError(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
             liste = dao.findAllOverloaded();
             String formatString = objectMapper.writeValueAsString(liste);
             out.print(formatString);
@@ -95,6 +101,13 @@ public class CollectionPointRestAPI extends HttpServlet{
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
 
         int id;
         try {
@@ -155,6 +168,12 @@ public class CollectionPointRestAPI extends HttpServlet{
 
         if(splits.length != 2){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
@@ -225,6 +244,17 @@ public class CollectionPointRestAPI extends HttpServlet{
 
         if(splits.length != 3){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
+        if (!role.equals("ADMIN")){
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
