@@ -121,6 +121,23 @@ public class DepositDAO {
 
     }
 
+    public void modify(Deposit depot) throws SQLException{
+        try(Connection con = ds.getConnection()){
+            String requete = "Update  deposit SET userId = ?, pointId = ?, wasteTypeId = ?, poids = ?, datedepot = ?, collecte = ? where id = ? ";
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setInt(1, depot.getUserId());
+            ps.setInt(2, depot.getPointId());
+            ps.setInt(3, depot.getWasteTypeId());
+            ps.setInt(4, depot.getPoids());
+            ps.setDate(5, depot.getDatedepot());
+            ps.setBoolean(6, depot.isCollecte());
+            ps.setInt(7, depot.getId());            
+            ps.executeUpdate();
+          
+        }
+    }
+    
+
 
     
 }
