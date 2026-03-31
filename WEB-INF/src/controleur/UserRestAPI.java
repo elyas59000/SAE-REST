@@ -15,6 +15,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import utils.SecurityUtil;
 
 @WebServlet("/users/*")
 public class UserRestAPI extends HttpServlet {
@@ -76,6 +77,12 @@ public class UserRestAPI extends HttpServlet {
             return;
         }
 
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
         int id;
         try {
             id = Integer.parseInt(splits[1]);
@@ -134,6 +141,12 @@ public class UserRestAPI extends HttpServlet {
 
         if(splits.length != 2){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
