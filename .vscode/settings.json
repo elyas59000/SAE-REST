@@ -3,6 +3,7 @@
         "WEB-INF/src"
     ],
     "java.project.referencedLibraries": [
+        "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/postgresql-42.7.8.jar",
         "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-databind-2.15.3.jar",
         "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jjwt-impl-0.12.5.jar",
         "/home/infoetu/elyas.rabhiu.etu/tomcat/lib/tp331-jars/jars/jackson-core-2.15.3.jar",

@@ -1,0 +1,21 @@
+info:
+  name: ❌ patch  depots inexistant
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: http://localhost:8089/ecodrop/deposits/500
+  body:
+    type: json
+    data: |-
+      {
+        "Collecte":"true"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

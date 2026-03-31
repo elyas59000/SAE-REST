@@ -1,0 +1,27 @@
+info:
+  name: ✅ put
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: http://localhost:8089/ecodrop/deposits/1
+  headers:
+    - name: Accept
+      value: application/xml
+  body:
+    type: json
+    data: |-
+      {
+        "userId":1,
+        "pointId":2,
+        "wasteTypeId":2,
+        "collecte":"true"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

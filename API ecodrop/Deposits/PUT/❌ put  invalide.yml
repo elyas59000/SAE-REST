@@ -1,0 +1,23 @@
+info:
+  name: ❌ put  invalide
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:8089/ecodrop/deposits/1
+  body:
+    type: json
+    data: |-
+      {
+        "userId":1,
+        "pointId":2,
+        "collecte":"true"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

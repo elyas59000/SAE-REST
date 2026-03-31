@@ -46,6 +46,19 @@
     - `400` L'ID n'est pas un chiffre
     - `404` Le point de collecte n'existe pas. 
 
+#### GET /points/{id}/status
+
+- Succés: `200` Renvoie l'identifiant, l'adresse, le taux de remplissage en pourcentage et le statut de saturation (`full`).
+- Erreurs:
+    - `400` L'ID n'est pas un chiffre.
+    - `404` Le point de collecte n'existe pas.
+
+#### GET /points/overloaded
+
+- Succés: `200` Renvoie la liste de tous les points de collecte dont le taux d'occupation est strictement supérieur à 80%.
+- Erreurs:
+    - `404` url incorrecte 
+
 #### PUT /points/{id}
 
 - Succés: `200` Remplacement réussi
@@ -68,18 +81,6 @@
     - `404` lien incorrecte ou point qui n'existe pas 
     - `409` Exception
 
-#### GET /points/{id}/status
-
-- Succés: `200` Renvoie l'identifiant, l'adresse, le taux de remplissage en pourcentage et le statut de saturation (`full`).
-- Erreurs:
-    - `400` L'ID n'est pas un chiffre.
-    - `404` Le point de collecte n'existe pas.
-
-#### GET /points/overloaded
-
-- Succés: `200` Renvoie la liste de tous les points de collecte dont le taux d'occupation est strictement supérieur à 80%.
-- Erreurs:
-    - `404` url incorrecte 
 
 ---
 

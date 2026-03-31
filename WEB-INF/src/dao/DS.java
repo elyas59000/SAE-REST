@@ -10,7 +10,7 @@ public class DS {
     private String url;
     private String login;
     private String password;
-    private String configFile = "config.postgres.prop";
+    private String configFile = "utils/config.postgres.prop";
 
     // Constructeur qui charge le fichier de propriétés
     public DS() throws IOException, ClassNotFoundException {
