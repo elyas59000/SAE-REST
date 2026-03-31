@@ -15,6 +15,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import utils.SecurityUtil;
 
 
 @WebServlet("/waste-types/*")
@@ -80,6 +81,12 @@ public class WasteTypeRestAPI extends HttpServlet {
     
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
         String formatClient = req.getHeader("Content-type");
         ObjectMapper mapper = new ObjectMapper();
         ObjectMapper mapperRetour = new ObjectMapper();
@@ -123,6 +130,12 @@ public class WasteTypeRestAPI extends HttpServlet {
 
         if(splits.length != 2){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
@@ -185,6 +198,17 @@ public class WasteTypeRestAPI extends HttpServlet {
 
         if(splits.length != 2){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        String role = SecurityUtil.getRole(req);
+        if(role == null){
+            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
+        if (!role.equals("ADMIN")){
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
