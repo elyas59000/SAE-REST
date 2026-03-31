@@ -8,6 +8,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
+
 import dto.User;
 import dto.UserScore;
 
@@ -91,5 +92,29 @@ public class UserDAO {
         }
 
     }
+
+    public User findByLoginAndPassword(String login, String password){
+        User user;
+        try(Connection con = ds.getConnection()){
+            String requete = "Select id,role from  users where login = ? and password = ? limit 1";
+            PreparedStatement ps = con.prepareStatement(requete);
+            ps.setString(1, login);
+            ps.setString(2, password);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                user = new User(rs.getInt(1), login, password, rs.getString(2));
+                return user;
+
+            }          
+        }catch(SQLException e){
+            System.out.println(e.getMessage());
+            e.printStackTrace();
+        }
+        return null;
+
+
+    }
+
+
     
 }
