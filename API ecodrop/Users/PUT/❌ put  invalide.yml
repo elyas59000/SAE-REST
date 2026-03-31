@@ -1,0 +1,22 @@
+info:
+  name: ❌ put  invalide
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: http://localhost:8089/ecodrop/users/2
+  body:
+    type: json
+    data: |-
+      {
+        "login":dd3,
+        "password":"lkjjj",
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

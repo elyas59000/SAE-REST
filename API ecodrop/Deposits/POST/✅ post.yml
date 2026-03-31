@@ -1,0 +1,26 @@
+info:
+  name: ✅ post
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8089/ecodrop/deposits/
+  body:
+    type: json
+    data: |-
+      {
+        "userId":1,
+        "pointId":2,
+        "wasteTypeId":2,
+        "poids":50,
+        "datedepot":"2026-03-31",
+        "collecte":"false"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

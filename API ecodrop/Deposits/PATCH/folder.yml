@@ -1,0 +1,7 @@
+info:
+  name: PATCH
+  type: folder
+  seq: 4
+
+request:
+  auth: inherit

@@ -1,0 +1,21 @@
+info:
+  name: ❌ patch  invalide
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: http://localhost:8089/ecodrop/users/1
+  body:
+    type: json
+    data: |-
+      {
+        "motsDePasse":"abcdefg"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
