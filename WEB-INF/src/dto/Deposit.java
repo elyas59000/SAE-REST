@@ -9,7 +9,7 @@ public class Deposit {
     private int wasteTypeId;
     private int poids;
     private Date datedepot;
-    private boolean collecte;
+    private Boolean collecte;
 
     public Deposit(){}
 
@@ -53,6 +53,35 @@ public class Deposit {
 
     public void setId(int id){
         this.id = id;
+    }
+
+    public void merge(Deposit existingDeposit){
+        if(this.id == 0){
+            this.id = existingDeposit.getId();
+
+        }
+        if (this.userId == 0) {
+            this.userId = existingDeposit.getUserId();
+        }
+        if (this.pointId == 0) {
+            this.pointId = existingDeposit.getPointId();
+        }
+        if (this.wasteTypeId == 0) {
+            this.wasteTypeId = existingDeposit.getWasteTypeId();
+        }
+        if(this.poids == 0){
+            this.poids = existingDeposit.getPoids();
+        }
+
+        if(this.datedepot == null){
+        this.datedepot = existingDeposit.getDatedepot();
+        }
+
+        if(this.collecte == null){
+            this.collecte = existingDeposit.isCollecte();
+
+        }
+
     }
 
     

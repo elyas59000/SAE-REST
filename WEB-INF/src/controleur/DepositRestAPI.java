@@ -177,4 +177,65 @@ public class DepositRestAPI extends HttpServlet {
         }
         
     }    
+
+    protected void doPatch(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String info = req.getPathInfo();
+        if(info == null || info.equals("/")){
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        String[] splits = info.split("/");
+
+        if(splits.length != 2){
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        int id;
+        try {
+            id = Integer.parseInt(splits[1]);
+            
+        } catch (NumberFormatException nb) {
+            nb.printStackTrace();
+            resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        
+
+        String formatClient = req.getHeader("Content-type");
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapperRetour = new ObjectMapper();
+        if(formatClient != null && formatClient.contains("application/xml")){
+            mapper = new XmlMapper();
+        }
+
+        String formatRetour = req.getHeader("Accept");
+        
+        if(formatRetour != null && formatRetour.contains("application/xml")){
+            resp.setContentType("application/xml;charset=UTF-8");
+            mapperRetour = new XmlMapper();
+        }else{
+            resp.setContentType("application/json;charset=UTF-8");
+        }
+        PrintWriter out = resp.getWriter();
+
+        try{
+            Deposit actualDeposit = mapper.readValue(req.getInputStream(),Deposit.class);
+            Deposit existingDeposit = dao.findById(id);
+            if(existingDeposit == null){
+                resp.setStatus(HttpServletResponse.SC_NOT_FOUND); 
+                return;
+            }
+            actualDeposit.setId(id);            
+            actualDeposit.merge(existingDeposit);
+            dao.modify(actualDeposit);
+            resp.setStatus(HttpServletResponse.SC_OK);
+            out.println(mapperRetour.writeValueAsString(actualDeposit));
+
+        }catch(Exception e){
+            e.printStackTrace();
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        }
+        
+    }
 }
