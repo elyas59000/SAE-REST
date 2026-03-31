@@ -1,0 +1,15 @@
+info:
+  name: ✅ get overloaded
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8089/ecodrop/points/overloaded/
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

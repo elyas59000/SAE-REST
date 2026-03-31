@@ -34,5 +34,7 @@ Values(2,2,1,250,'2026-03-23',false);
 INSERT INTO Deposit(userId,pointId,wasteTypeId,poids,datedepot,collecte)
 Values(2,2,2,150,'2026-03-23',true);
 
+-- http -v post http://localhost:8089/ecodrop/deposits/ userId=2 pointId=3 wasteTypeId=1 poids=149 datedepot='2026-03-23' collecte=false
+
 
 

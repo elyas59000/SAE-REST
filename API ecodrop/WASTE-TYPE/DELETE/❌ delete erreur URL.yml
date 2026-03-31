@@ -1,0 +1,18 @@
+info:
+  name: ❌ delete erreur URL
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: http://localhost:8080/ecodrop/waste-types/fsqdf
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -62,4 +62,81 @@
 
 #### DELETE/points/{id}/clear
 
+- Succés: `204` vidage réussi (collecte a true remplissage a 0.0 et n'impactant pas le score utilisateur) 
+- Erreurs:
+    - `400` ID invalide
+    - `404` lien incorrecte ou point qui n'existe pas 
+    - `409` Exception
 
+#### GET /points/{id}/status
+
+- Succés: `200` Renvoie l'identifiant, l'adresse, le taux de remplissage en pourcentage et le statut de saturation (`full`).
+- Erreurs:
+    - `400` L'ID n'est pas un chiffre.
+    - `404` Le point de collecte n'existe pas.
+
+#### GET /points/overloaded
+
+- Succés: `200` Renvoie la liste de tous les points de collecte dont le taux d'occupation est strictement supérieur à 80%.
+- Erreurs:
+    - `404` url incorrecte 
+
+---
+
+# Users
+
+#### GET /users/leaderboard
+
+- Succés: `200` Renvoie la liste des 10 meilleurs recycleurs classés par score décroissant (score = poids × pointsPerKilo).
+- Erreurs:
+    - `404` url incorrecte 
+
+#### PUT /users/{id}
+
+- Succés: `200` Remplacement complet des informations de l'utilisateur réussi.
+- Erreurs:
+    - `400` ID invalide ou JSON/XML mal formaté.
+    - `404` L'utilisateur à modifier n'existe pas.
+
+#### PATCH /users/{id}
+
+- Succés: `200` Mise à jour partielle réussie (seuls les champs envoyés sont modifiés).
+- Erreurs:
+    - `400` ID invalide ou JSON/XML mal formaté.
+    - `404` L'utilisateur à modifier n'existe pas.
+
+---
+
+# Deposits
+
+#### GET /deposits
+
+- Succés: `200` Renvoie un résumé de tous les dépôts (uniquement le nom du déchet et l'adresse du point de collecte).
+
+#### GET /deposits/{id}
+
+- Succés: `200` Renvoie tous les détails d'un dépôt spécifique.
+- Erreurs:
+    - `400` L'ID n'est pas un chiffre.
+    - `404` Le dépôt n'existe pas.
+
+#### POST /deposits
+
+- Succés: `201` Le dépôt a été enregistré avec succès (renvoie l'objet avec son nouvel ID).
+- Erreurs:
+    - `400` Le JSON/XML est mal formaté ou le poids du dépôt renseigné est négatif.
+    - `403` Opération refusée (Forbidden) : L'ajout de ce dépôt dépasserait la capacité maximale du point de collecte (saturation).
+
+#### PUT /deposits/{id}
+
+- Succés: `200` Remplacement complet du dépôt réussi.
+- Erreurs:
+    - `400` ID invalide ou JSON/XML mal formaté.
+    - `404` Le dépôt n'existe pas.
+
+#### PATCH /deposits/{id}
+
+- Succés: `200` Mise à jour partielle du dépôt réussie (ex: passer le statut `collecte` à true).
+- Erreurs:
+    - `400` ID invalide ou JSON/XML mal formaté.
+    - `404` Le dépôt n'existe pas.

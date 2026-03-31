@@ -46,6 +46,7 @@ public class DepositRestAPI extends HttpServlet {
         System.out.println("  PathInfo: " + info);
 
         if(info == null || info.equals("/")){
+            resp.setStatus(HttpServletResponse.SC_OK);
             List<DepositElt> liste = dao.findAll();
             String formatString = objectMapper.writeValueAsString(liste);
             out.print(formatString);
@@ -71,6 +72,7 @@ public class DepositRestAPI extends HttpServlet {
         if(e == null){
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }else{
+            resp.setStatus(HttpServletResponse.SC_OK);
             out.print(objectMapper.writeValueAsString(e));
             
         }

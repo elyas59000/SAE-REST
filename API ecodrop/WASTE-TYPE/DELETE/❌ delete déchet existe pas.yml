@@ -1,0 +1,18 @@
+info:
+  name: ❌ delete déchet existe pas
+  type: http
+  seq: 3
+
+http:
+  method: DELETE
+  url: http://localhost:8080/ecodrop/waste-types/100
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
