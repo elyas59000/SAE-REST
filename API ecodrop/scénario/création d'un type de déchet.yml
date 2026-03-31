@@ -1,0 +1,25 @@
+info:
+  name: création d'un type de déchet
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8089/ecodrop/waste-types/
+  body:
+    type: json
+    data: |-
+      {
+        "nom": "dechet runner",
+        "pointsPerKilo": 11
+      }
+  auth:
+    type: basic
+    username: test
+    password: test
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

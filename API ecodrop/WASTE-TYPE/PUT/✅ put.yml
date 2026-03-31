@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/ecodrop/waste-types/7
+  url: http://localhost:8089/ecodrop/waste-types/6
   body:
     type: json
     data: |-
@@ -13,7 +13,10 @@ http:
         "nom": "peau de kiwi",
         "pointsPerKilo": 40
       }
-  auth: inherit
+  auth:
+    type: basic
+    username: test
+    password: test
 
 settings:
   encodeUrl: true

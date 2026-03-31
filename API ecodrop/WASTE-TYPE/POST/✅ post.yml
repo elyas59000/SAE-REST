@@ -5,14 +5,10 @@ info:
 
 http:
   method: POST
-  url: http://localhost:8080/ecodrop/waste-types/
+  url: http://localhost:8089/ecodrop/waste-types/
   headers:
     - name: Accept
       value: application/json
-  params:
-    - name: ""
-      value: ""
-      type: query
   body:
     type: json
     data: |-
@@ -20,7 +16,10 @@ http:
         "nom": "peau de banane",
         "pointsPerKilo": 11
       }
-  auth: inherit
+  auth:
+    type: basic
+    username: test
+    password: test
 
 settings:
   encodeUrl: true

@@ -1,0 +1,18 @@
+info:
+  name: récupération token
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:8089/ecodrop/auth/token
+  auth:
+    type: basic
+    username: test
+    password: test
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

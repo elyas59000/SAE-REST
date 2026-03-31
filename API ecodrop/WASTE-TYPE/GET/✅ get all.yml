@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://localhost:8080/ecodrop/waste-types/
+  url: http://localhost:8089/ecodrop/waste-types/
   auth: inherit
 
 settings:

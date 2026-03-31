@@ -5,7 +5,7 @@ info:
 
 http:
   method: PUT
-  url: http://localhost:8080/ecodrop/waste-types/100
+  url: http://localhost:8089/ecodrop/waste-types/100
   body:
     type: json
     data: |-
