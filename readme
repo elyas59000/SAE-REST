@@ -1,29 +1,166 @@
 # API EcoDrop - 
 
 
-Cette API REST permet la gestion d'un réseau de points de collecte de déchets. 
+Cette API REST permet la gestion d'un réseau de points de collecte de déchets, le suivi des dépôts et le classement des utilisateurs engagés dans le recyclage
 
 > **Note :** La spécification détaillée de chaque route (Endpoints, paramètres, codes d'erreur) est disponible dans le fichier [api.md](/api.md). Ce document se concentre sur les  comportements globaux de l'API.
 
 ---
 
+##  Architecture de la Base de Données
 
-**Requête HTTP :**
-```http
-GET /ecodrop/waste-types/1
-Accept: application/xml
-``` 
+L'application repose sur une base de données relationnelle structurée autour de 5 tables principales :
 
-**Réponse de l'API :**
-```xml 
-<WasteType>
-    <id>1</id>
-    <nom>bouteille</nom>
-    <pointsPerKilo>1</pointsPerKilo>
-</WasteType>
+* **`User` (`id`, `login`, `password`, `role`)** : Gère les identifiants et les niveaux d'accès (`USER` ou `ADMIN`).
+* **`WasteType` (`id`, `nom`, `pointsPerKilo`)** : Catalogue des différents types de déchets acceptés (verre, plastique, etc.).
+* **`CollectionPoint` (`id`, `adresse`, `capaciteMax`)** : Représente les points de collecte physiques et leur capacité de stockage maximale.
+* **`Deposit` (`id`, `userId`, `pointId`, `wasteTypeId`, `poids`, `datedepot`,`collecte`)** : Table centrale enregistrant chaque action de dépôt effectuée par un utilisateur dans un point donné.
+* **`Accepts` (`point_id`, `waste_id`)** : Table de liaison définissant précisément quels types de déchets sont autorisés dans quels points de collecte.
+
+### Requêtes SQL complexe
+
+Afin de répondre aux besoins métier de l'API, des requêtes SQL avancées (avec jointures et fonctions d'agrégation) ont été implémentées dans les DAO :
+
+**1. Calcul du Leaderboard (Les meilleurs recycleurs)**
+Cette requête calcule le score total de chaque utilisateur en multipliant le poids de chaque dépôt par la valeur en points du déchet correspondant, puis trie les 10 meilleurs.
+```sql
+SELECT u.id,u.login, SUM(d.poids * w.pointsPerKilo) as score 
+FROM User u 
+JOIN Deposit d ON u.id = d.user_id 
+JOIN WasteType w ON d.waste_id = w.id 
+GROUP BY u.id 
+ORDER BY score DESC 
+LIMIT 10;
 ```
 
 
-authent/mdp incorrecte renvoie erreur 401
+**Requête HTTP :**
 
-si jamais user pas admin on renvoie 403 pour un put par exemple
+```http
+GET /ecodrop/users/leaderboard
+Accept: application/xml
+``` 
+
+
+**Réponse de l'API :**
+```xml 
+<ArrayList>
+    <item>
+        <id>2</id>
+        <login>test</login>
+        <score>1000</score>
+    </item>
+    <item>
+        <id>1</id>
+        <login>elyas</login>
+        <score>750</score>
+    </item>
+</ArrayList>
+```
+
+**2. Statut et Remplissage d'un Point de Collecte (`findStatusById`)**
+Cette requête calcule dynamiquement le pourcentage de remplissage d'un point. L'utilisation d'un `LEFT JOIN` et de `COALESCE` permet de renvoyer un statut valide (0%) même si le point n'a encore reçu aucun dépôt, le boolean remplissage est calculé dynamiquement dans la méthode java .
+```sql
+SELECT c.id, c.adresse,
+       COALESCE(SUM(d.poids), 0) * 100.0 / c.capaciteMax AS remplissage
+FROM CollectionPoint c
+LEFT JOIN Deposit d ON d.pointId = c.id AND d.collecte = false
+WHERE c.id = ?
+GROUP BY c.id, c.adresse, c.capaciteMax
+```
+
+**Requête HTTP :**
+
+```http
+GET /ecodrop/points/1/status
+Accept: application/xml
+``` 
+
+
+**Réponse de l'API :**
+```xml 
+<PointStatus>
+    <id>1</id>
+    <adresse>30 rue charle de gaulle</adresse>
+    <remplissage>50.0</remplissage>
+    <full>false</full>
+</PointStatus>
+```
+
+**3. Insertion sécurisée d'un dépôt (`save`)**
+Plutôt que de faire la vérification côté Java (ce qui pourrait causer des erreurs de concurrence), l'insertion du dépôt intègre directement une condition restrictive. L'insertion échoue automatiquement si le dépôt fait dépasser la `capaciteMax` du point de collecte.
+
+
+
+```sql
+INSERT INTO Deposit (userId, pointId, wasteTypeId, poids, datedepot, collecte)
+SELECT ?, ?, ?, ?, ?, ?     
+FROM CollectionPoint c
+WHERE c.id = ?
+AND (
+    SELECT COALESCE(SUM(d.poids), 0) 
+    FROM Deposit d 
+    WHERE d.pointId = ?
+) + ? <= c.capaciteMax
+```
+
+**Requête HTTP :**
+
+```http
+POST /ecodrop/deposits
+Accept: application/xml
+Authorization: Basic dXNlcjp1c2Vy
+userId=1 pointId=2 wasteTypeId=3 poids=15 datedepot= "2024-05-12" colecte=false 
+``` 
+**Réponse de l'API `201 CREATED`:**
+```xml 
+<Deposit>
+    <id>4</id>
+    <userId>1</userId>
+    <pointId>2</pointId>
+    <wasteTypeId>3</wasteTypeId>
+    <poids>15</poids>
+    <datedepot>1715472000000</datedepot>
+    <collecte>false</collecte>
+</Deposit>
+```
+
+### Sécurité et Rôles
+
+L'API est sécurisée selon les principes REST "Stateless". Aucune session n'est conservée sur le serveur.
+
+   * Route d'authentification : `GET /auth/token` (Authentification Basic) permet d'obtenir un jeton d'accès.
+
+   * Accès Public : Toutes les requêtes `GET` (consultation) sont publiques.
+
+   * Accès Protégé : Toutes les opérations de modification (`POST`, `PUT`, `PATCH`, `DELETE`) exigent une authentification valide dans les headers (`Authorization`).
+
+**Droits d'accès :**
+
+   -  `USER` : Peut interagir avec le système (ex: effectuer des dépôts).
+
+   -  `ADMIN` : Accès complet, seul autorisé à utiliser les méthodes `DELETE` et à consulter les statistiques de surcharge (`GET /points/overloaded`).
+
+### Codes de Retour HTTP (Statuts)
+
+L'API utilise les standards HTTP pour indiquer le résultat d'une requête :
+
+**Succès :**
+
+   * `200 OK` : Requête traitée avec succès (consultation ou mise à jour).
+
+   * `201 Created` : La ressource (ex: un dépôt ou un déchet) a bien été créée.
+
+   * `204 No Content` : L'action a réussi mais ne renvoie pas de données (ex: suppression réussie).
+
+**Erreurs (Codes Globaux) :**
+
+   * `400 Bad Request` : Syntaxe de l'URL incorrecte, ID non numérique, ou JSON/XML mal formaté.
+
+   * `401 Unauthorized` : Authentification manquante ou identifiants incorrects.
+
+   * `403 Forbidden` : L'utilisateur est connecté mais n'a pas les droits nécessaires (ex: un USER tente un DELETE, ou le dépôt fait déborder la borne).
+  
+   * `404 Not Found` : La ressource demandée n'existe pas dans la base de données.
+
+   * `409 Conflict` : Action impossible car elle viole une contrainte de la base (ex: suppression d'un déchet déjà utilisé).
